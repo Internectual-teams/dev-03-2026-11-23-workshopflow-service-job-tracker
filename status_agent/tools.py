@@ -151,12 +151,3 @@ if __name__ == "__main__":
     ]:
         print(status, ":", status_text(status))
 
-from status_agent.tools import job_estimate
-
-
-def test_job_estimate():
-    result = job_estimate("RTC-CBE1-261123-001")
-
-    assert result["job_id"] == "RTC-CBE1-261123-001"
-    assert result["estimated_hours"] == 3.5
-    assert result["estimated_ready_at"] == "2026-11-23T17:00:00+05:30"

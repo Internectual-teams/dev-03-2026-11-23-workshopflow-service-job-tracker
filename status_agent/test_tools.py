@@ -87,3 +87,11 @@ def test_latest_job(tmp_path, monkeypatch):
     result = tools.find_job("tn38ab1234", "4321")
 
     assert result["job_id"] == "NEW-002"
+from status_agent.tools import job_estimate
+
+def test_job_estimate():
+    result = job_estimate("RTC-CBE1-261123-001")
+
+    assert result["job_id"] == "RTC-CBE1-261123-001"
+    assert result["estimated_hours"] == 3.5
+    assert result["estimated_ready_at"] == "2026-11-23T17:00:00+05:30"
