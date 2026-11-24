@@ -1,0 +1,16 @@
+id,complaint_text,expected_codes
+C01,front brake sound varudhu,BRK-PAD
+C02,"pickup illa, start aagala",ENG-TNG;SPK-CLN
+C03,chain loose and sound varudhu,CHN-ADJ
+C04,engine oil change and general water wash,ENG-OIL;WSH-GEN
+C05,"horn adikkala, sound varala",ELE-HRN
+C06,"battery down, self start velai seiyala",BAT-CHK
+C07,"rear tyre puncture, kaathu pogudhu",TYR-PNC
+C08,clutch cable cut aayiduchu,CLT-CBL
+C09,"carburettor clean pannanum, vehicle jerking",CRB-CLN
+C10,"brake loose, brake adjust pannanum",BRK-ADJ
+C11,"headlight bulb eriyala, horn sound low",ELE-LGT;ELE-HRN
+C12,"engine oil leak, engine heat over aaga irukku",ENG-OIL;ENG-TNG
+C13,chain clean and lube pannanum,CHN-LUB
+C14,"side mirror loose, water wash pannanum",MIR-FIX;WSH-GEN
+C15,spark plug clean and air filter change,SPK-CLN;FLT-AIR

@@ -1,0 +1,7 @@
+report_date,centre_id,total_vehicles,waiting,in_bay,washing,ready,delivered,total_estimated_hours
+2026-11-24,RTC-CBE1,2,0,1,0,0,1,1.0
+2026-11-24,RTC-CBE2,2,0,1,1,0,0,1.8
+2026-11-24,RTC-CBE3,2,1,0,1,0,0,0.6
+2026-11-24,RTC-TUP1,2,0,0,0,2,0,0.8
+2026-11-24,RTC-TUP2,1,0,1,0,0,0,0.5
+2026-11-24,RTC-TUP3,0,0,0,0,0,0,0

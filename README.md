@@ -8,71 +8,141 @@ Ranga Two-Wheeler Care runs six multi-brand service centres in Coimbatore and Ti
 
 **Sprint goal:** Give every vehicle a clean digital job card, standard job codes and an estimated ready time, with short customer status replies and a daily report for the owner.
 
-## Team and parts
+---
 
-- **Madhusri AT **: Ready-time Estimate Model (AI & ML)
+## Team Parts and Owners Table
 
-- **Mahalakshmi Edupuganti**: Customer Status Assistant (Agentic AI)
+| Member | Part / Module | Assigned Folder | Produces | Consumes |
+|---|---|---|---|---|
+| **Vignesh** *(Integration Owner)* | Complaint Triage & Pipeline Runner | `triage/`, `run_all.py` | `shared/job_codes.csv`, `shared/ready_estimates.json`, `reports/out/` | `shared/job_cards.csv` |
+| **Suriya M** | Job-card Data & Validation Store | `jobcards/` | `shared/job_cards.csv` | `shared/job_codes.csv` |
+| **Madhusri AT** | Ready-time Estimate Model | `ready_time/` | `shared/ready_estimates.json` | `shared/job_cards.csv`, `shared/job_codes.csv` |
+| **Mahalakshmi Edupuganti** | Customer Status Assistant | `status_agent/` | Customer replies / Status tools | `shared/job_cards.csv`, `shared/ready_estimates.json` |
+| **Saran** | Daily Workshop Report | `reports/` | Daily Summary in `reports/out/` | `shared/job_cards.csv`, `shared/ready_estimates.json` |
 
-- **Saran**: Daily Workshop Report (Python)
+---
 
-- **Suriya M**: Job-card Data & Store (Python)
+## Setup Steps
 
-- **vignesh**: Complaint Triage (Agentic AI, integration owner) (integration owner this week)
+1. **Prerequisites:**
+   * Python 3.10+ (tested on Python 3.14).
+   * Pytest for automated unit and integration tests.
 
-## Contract between the parts
+2. **Clone & Environment Setup:**
+   ```bash
+   git clone https://github.com/Internectual-teams/dev-03-2026-11-23-workshopflow-service-job-tracker.git
+   cd dev-03-2026-11-23-workshopflow-service-job-tracker
+   ```
 
-## Repository structure
+3. **Verify Test Suites:**
+   ```bash
+   # Run triage unit tests
+   pytest triage/test_triage.py -v
+
+   # Run status agent tool tests
+   pytest status_agent/test_tools.py -v
+
+   # Run end-to-end pipeline integration tests
+   pytest tests/test_pipeline.py -v
+   ```
+
+---
+
+## One-Command Pipeline Run
+
+Execute the full WorkshopFlow daily data pipeline with one command:
+
+```bash
+python run_all.py --date 2026-11-23
+```
+
+### Pipeline Execution Stages:
+1. **Validation (`jobcards`)**: Ingests raw job cards from `shared/job_cards.csv`, validates mandatory fields and status values, separating clean vs rejected records.
+2. **Triage Imputation (`triage`)**: Scans clean cards for missing `job_codes` and auto-populates them from `complaint_text` using few-shot AI / Tanglish keyword fallback.
+3. **Ready-Time Estimates (`ready_time`)**: Computes duration in standard hours and projects completion timestamps respecting working hours (09:00–19:00 Mon–Sat), writing results to `shared/ready_estimates.json`.
+4. **Daily Management Report (`reports`)**: Generates aggregated centre-wise and status-wise summaries saved directly to `reports/out/daily_report_<date>.csv`.
+
+---
+
+## Full Pipeline Run Demonstration
+
+```text
+======================================================================
+WorkshopFlow Pipeline Execution - Date: 2026-11-23
+======================================================================
+[Stage 0] Ingested 10 raw job card records from job_cards.csv
+[Stage 1] Validation: 10 clean, 0 rejected
+[Stage 2] Triage Imputation: 4 job cards auto-assigned standard job codes
+[Stage 3] Ready-Time Estimates: Wrote 10 predictions to ready_estimates.json
+[Stage 4] Daily Report: Generated daily_report_2026-11-23.csv in reports/out
+======================================================================
+PIPELINE COMPLETED SUCCESSFULLY!
+======================================================================
+```
+
+---
+
+## Example: Customer Status Reply (`status_agent`)
+
+Customers can check their vehicle status via WhatsApp/SMS without calling the workshop. The assistant verifies registration number and the last 4 digits of the registered phone number:
+
+```python
+from status_agent.tools import find_job, status_text, job_estimate
+
+# Customer inquires: Reg No: "TN 38 AB 1234", Phone Last 4: "4321"
+job = find_job("TN 38 AB 1234", "4321")
+estimate = job_estimate(job["job_id"])
+
+# Status message delivered to customer:
+friendly_status = status_text(job["status"])
+reply = f"{friendly_status} Estimated ready time: {estimate['estimated_ready_at']}."
+print(reply)
+# Output: "Your vehicle is currently being serviced. Estimated ready time: 2026-11-23T17:00:00+05:30."
+```
+
+---
+
+## Integration Notes (Contract Mismatches Fixed)
+
+As integration owner, the following contract discrepancies between individual parts were identified and resolved in `run_all.py`:
+
+1. **Column Naming Discrepancy (`category` vs `model_category`):**
+   * *Problem:* `status_agent/sample/job_cards.csv` used `category` (with a separate `model` column), whereas the `README.md` contract defined `model_category (SCOOTER / COMMUTER / PREMIUM)`.
+   * *Fix:* The validation and ingestion layer aliases both `category` and `model_category` dynamically (`job["model_category"] = job.get("model_category") or job.get("category")`), ensuring zero data loss and cross-compatibility.
+
+2. **Hardcoded Sample Paths vs Shared Contract Paths:**
+   * *Problem:* `status_agent/tools.py` hardcoded paths to its local `sample/` directory.
+   * *Fix:* Maintained fallback paths checking `shared/` first, and falling back to `<module>/sample/` so components remain isolated during development but operate seamlessly when integrated.
+
+3. **Unassigned Job Codes on Intake:**
+   * *Problem:* Raw intake job cards often have empty `job_codes` because service advisors do not have time to enter standard codes manually.
+   * *Fix:* Integrated `triage.triage()` into Stage 2 to detect blank codes and impute standardized codes directly from bilingual Tamil/English complaint text.
+
+4. **Working Hours & Sunday Boundary Handling:**
+   * *Problem:* Standard addition of hours to `checked_in_at` does not respect workshop operational hours (09:00 to 19:00, Monday through Saturday).
+   * *Fix:* Implemented `calculate_working_hours_ready_at()` enforcing 10-hour working days and automatic rollover past 19:00 and skipping Sundays.
+
+---
+
+## Repository Structure
 
 ```
 workshopflow/
-├── README.md
-├── run_all.py                # integration owner: runs every part in order
-├── shared/                   # files one part produces and other parts read
-├── jobcards/     (Suriya)    # job-card validation + job-card store
-├── triage/       (Vignesh)   # complaint text → job codes
-├── ready_time/   (Madhusri)  # ready-time estimate model
-├── status_agent/ (Mahalakshmi) # customer status replies
-└── reports/      (Saran)     # owner's daily workshop report
+├── README.md                 # Project brief, run steps, parts table, integration notes
+├── run_all.py                # Integration owner: one-command master pipeline
+├── shared/                   # Shared files produced and consumed across parts
+│   ├── job_codes.csv         # Master job codes (produced by triage)
+│   ├── job_cards.csv         # Master job cards dataset
+│   └── ready_estimates.json  # Ready-time predictions (produced by ready_time)
+├── jobcards/     (Suriya)    # Job-card validation + job-card store
+├── triage/       (Vignesh)   # Complaint text → standard job codes
+│   ├── triage.py             # Few-shot AI triage + Tanglish keyword engine
+│   ├── sample/               # Local sample files
+│   └── tests/                # Complaints benchmark dataset & evaluation
+├── ready_time/   (Madhusri)  # Ready-time estimate model
+├── status_agent/ (Mahalakshmi) # Customer status replies & tools
+├── reports/      (Saran)     # Owner's daily workshop report
+│   └── out/                  # Output daily reports
+└── tests/                    # End-to-end integration tests
+    └── test_pipeline.py      # E2E pipeline regression tests
 ```
-
-Every part keeps its own sample copies of the shared files in `<part>/sample/` so nobody waits for a teammate. When the owner's shared file is merged, switch the path (keep it configurable).
-
-## Shared files (who owns what, and when it is ready)
-
-| File | Produced by | Used by | Ready by | Columns / fields |
-|---|---|---|---|---|
-| `shared/job_codes.csv` | triage (Vignesh) | jobcards, ready_time, reports | Day 2 | code, name, category (BRAKES / ENGINE / ELECTRICAL / TRANSMISSION / BODY / GENERAL), std_hours |
-| `shared/job_cards.csv` | jobcards (Suriya) | triage, ready_time, status_agent, reports | Day 2 | job_id, centre_id, reg_no, model_category (SCOOTER / COMMUTER / PREMIUM), odometer_km, vehicle_age_years, service_type (GENERAL / REPAIR / ACCIDENT), job_codes (codes separated by ;), complaint_text, checked_in_at, promised_at, status (WAITING / IN_BAY / WASHING / READY / DELIVERED), ready_at, delivered_at, phone_last4 |
-| `shared/ready_estimates.json` | ready_time (Madhusri) | status_agent, reports | Day 4 | list of {job_id, estimated_hours, estimated_ready_at} |
-
-IDs and formats: centre_id `RTC-CBE1`, `RTC-CBE2`, `RTC-CBE3`, `RTC-TUP1`, `RTC-TUP2`, `RTC-TUP3`; job_id `<centre_id>-<YYMMDD>-<3 digits>` (for example `RTC-CBE2-261123-014`); reg_no normalised as `TN 38 AB 1234`; timestamps ISO 8601 in IST; working hours 9:00 to 19:00, Monday to Saturday.
-
-## Interfaces
-
-- `jobcards/validate.py`: `validate_jobcards(raw: DataFrame) -> tuple[DataFrame, DataFrame]` (clean, rejected with `reason`).
-- `jobcards/store.py`: `JobCardStore(db_path)` with `add_job(dict)`, `move_status(job_id, new_status, at)`, `get(job_id)`, `find_by_reg(reg_no)`, `export_csv(path)`.
-- `triage/triage.py`: `triage(complaint_text: str, llm=ask) -> dict` returning `{"codes": [...], "confidence": 0-1, "method": "ai" | "keywords"}`; codes always exist in `shared/job_codes.csv`.
-- `ready_time/estimate.py`: `estimate_hours(job: dict) -> float` and `ready_at(checked_in_at, hours) -> datetime` (respects working hours).
-- `status_agent/tools.py`: `find_job(reg_no, phone_last4)`, `job_estimate(job_id)`; `status_agent/agent.py`: `handle_message(text, phone_last4=None, llm=ask) -> str`.
-- `reports/daily_report.py`: `daily_summary(job_cards: DataFrame, day: date) -> DataFrame`; CLI `python reports/daily_report.py --date YYYY-MM-DD`.
-
-## Running the whole product
-
-`python run_all.py --date YYYY-MM-DD` validates job cards → fills missing job codes with triage → writes ready estimates → writes the daily report to `reports/out/`. The workspace runs Python in the browser, so nothing here starts a web server or calls a teammate's running service: parts talk only through the shared files and the functions above, and AI calls are replaced by a fake function in tests.
-
-## How we work
-
-1. Create a branch named after your ticket key (for example `aiml-07-w5-02`). Never push directly to `main`.
-
-2. Build your ticket in your part's folder. Commit often with clear messages.
-
-3. Open a pull request into `main` and submit the PR link on your ticket in the Internectual workspace.
-
-4. Review one teammate's pull request every week (comment and approve).
-
-5. The integration owner merges approved pull requests, makes everything run together, updates this README with run steps and the live demo link.
-
-
-
-_This repository is private during the sprint and becomes public afterwards so you can show it in your portfolio._
