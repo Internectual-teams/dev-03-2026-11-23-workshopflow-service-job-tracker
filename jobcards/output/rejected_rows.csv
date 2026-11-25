@@ -1,0 +1,3 @@
+job_id,centre_id,reg_no,model_category,odometer_km,vehicle_age_years,service_type,job_codes,complaint_text,checked_in_at,promised_at,status,ready_at,delivered_at,phone_last4,reason
+RTC-CBE1-261123-001,RTC-CBE1, TN 8 AB 1234,SCOOTER,8500,1,GENERAL,BRK-ADJ;ENG-OIL,Engine noise,2026-11-23T09:00:00+05:30,2026-11-23T15:00:00+05:30,WAITING,,,4500,Invalid registration number
+RTC-TUP1-261123-010,RTC-TUP1,tn 40 jk 7890,,10750,10,GENERAL,BRK-ADJ;ENG-OIL,Battery problem,2026-11-23T09:09:00+05:30,2026-11-23T15:09:00+05:30,IN_BAY,,,4509,Invalid model category
