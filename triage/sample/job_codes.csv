@@ -1,0 +1,23 @@
+code,name,category,std_hours
+BRK-PAD,Brake pad replacement,BRAKES,0.5
+BRK-ADJ,Brake shoe adjustment,BRAKES,0.3
+BRK-SHU,Brake shoe replacement,BRAKES,0.6
+ENG-OIL,Engine oil replacement,ENGINE,0.4
+CRB-CLN,Carburettor cleaning and tuning,ENGINE,0.8
+SPK-CLN,Spark plug clean or replace,ENGINE,0.3
+ENG-TNG,Engine general tuning and checkup,ENGINE,1.0
+VAL-ADJ,Engine valve tappet adjustment,ENGINE,1.2
+ELE-HRN,Horn repair or replacement,ELECTRICAL,0.3
+BAT-CHK,Battery test and charging,ELECTRICAL,0.3
+ELE-LGT,Headlight or taillight bulb replacement,ELECTRICAL,0.3
+SLF-MTR,Self starter motor servicing,ELECTRICAL,0.9
+CHN-ADJ,Drive chain slack adjustment,TRANSMISSION,0.3
+CHN-LUB,Drive chain clean and lubrication,TRANSMISSION,0.4
+CLT-CBL,Clutch cable replacement,TRANSMISSION,0.5
+CLT-PLT,Clutch plate replacement,TRANSMISSION,1.8
+TYR-PNC,Tyre puncture repair,GENERAL,0.4
+TYR-REP,Tyre replacement,GENERAL,0.6
+FLT-AIR,Air filter cleaning or replacement,GENERAL,0.3
+WSH-GEN,General foam wash and water service,GENERAL,0.5
+BDY-PNT,Scratch touch up and panel repair,BODY,1.5
+MIR-FIX,Rear view mirror tightening or replacement,BODY,0.2

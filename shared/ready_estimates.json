@@ -1,0 +1,47 @@
+[
+  {
+    "job_id": "RTC-CBE1-261123-001",
+    "estimated_hours": 3.5,
+    "estimated_ready_at": "2026-11-23T17:00:00+05:30"
+  },
+  {
+    "job_id": "RTC-CBE2-261123-002",
+    "estimated_hours": 4.0,
+    "estimated_ready_at": "2026-11-23T18:00:00+05:30"
+  },
+  {
+    "job_id": "RTC-CBE3-261123-003",
+    "estimated_hours": 5.0,
+    "estimated_ready_at": "2026-11-23T17:30:00+05:30"
+  },
+  {
+    "job_id": "RTC-TUP1-261123-004",
+    "estimated_hours": 0.4,
+    "estimated_ready_at": "2026-11-23T10:54:00+05:30"
+  },
+  {
+    "job_id": "RTC-TUP2-261123-005",
+    "estimated_hours": 3.0,
+    "estimated_ready_at": "2026-11-23T18:30:00+05:30"
+  },
+  {
+    "job_id": "RTC-TUP3-261123-006",
+    "estimated_hours": 6.0,
+    "estimated_ready_at": "2026-11-23T19:00:00+05:30"
+  },
+  {
+    "job_id": "RTC-CBE2-261123-008",
+    "estimated_hours": 4.5,
+    "estimated_ready_at": "2026-11-23T19:00:00+05:30"
+  },
+  {
+    "job_id": "RTC-CBE3-261123-009",
+    "estimated_hours": 2.5,
+    "estimated_ready_at": "2026-11-23T18:30:00+05:30"
+  },
+  {
+    "job_id": "RTC-TUP1-261123-010",
+    "estimated_hours": 0.4,
+    "estimated_ready_at": "2026-11-23T13:24:00+05:30"
+  }
+]
