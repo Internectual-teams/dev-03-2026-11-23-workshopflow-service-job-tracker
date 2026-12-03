@@ -47,7 +47,6 @@ Every part keeps its own sample copies of the shared files in `<part>/sample/` s
 | `shared/ready_estimates.json` | ready_time (Madhusri) | status_agent, reports | Day 4 | list of {job_id, estimated_hours, estimated_ready_at} |
 
 IDs and formats: centre_id `RTC-CBE1`, `RTC-CBE2`, `RTC-CBE3`, `RTC-TUP1`, `RTC-TUP2`, `RTC-TUP3`; job_id `<centre_id>-<YYMMDD>-<3 digits>` (for example `RTC-CBE2-261123-014`); reg_no normalised as `TN 38 AB 1234`; timestamps ISO 8601 in IST; working hours 9:00 to 19:00, Monday to Saturday.
-
 ## Interfaces
 
 - `jobcards/validate.py`: `validate_jobcards(raw: DataFrame) -> tuple[DataFrame, DataFrame]` (clean, rejected with `reason`).
